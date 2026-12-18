@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>サッカー選手タイプ診断</title>
+<meta name="description" content="全7問・30秒。あなたはどのサッカー選手タイプ？32タイプ＋レアあり。似ている実在選手も分かります。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent;}
+:root{
+--green-deep:#04331a;
+--green:#0a6b32;
+--green-bright:#12a150;
+--yellow:#ffd91a;
+--yellow-dark:#f5b800;
+--ink:#10231a;
+--white:#ffffff;
+--mint:#c9f5dc;
+}
+html,body{ margin:0; padding:0;}
+body{
+font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+color:var(--white);
+background:
+radial-gradient(120% 55% at 50% -10%, rgba(255,255,255,.28), rgba(255,255,255,0) 55%),
+repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 64px, rgba(0,0,0,.045) 64px 128px),
+linear-gradient(180deg, #0d7a3a 0%, var(--green) 34%, var(--green-deep) 100%);
+min-height:100dvh;
+overflow-x:hidden;
+padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+}
+/* ピッチのライン */
+.pitch{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0;}
+.pitch::before{
+content:""; position:absolute; left:50%; top:56%;
+width:min(130vw,720px); aspect-ratio:1; transform:translate(-50%,-50%);
+border:3px solid rgba(255,255,255,.16); border-radius:50%;
+}
+.pitch::after{
+content:""; position:absolute; left:0; right:0; top:56%;
+border-top:3px solid rgba(255,255,255,.16);
+}
+.app{
+position:relative; z-index:1;
+width:100%; max-width:520px; margin:0 auto;
+min-height:100dvh;
+display:flex; flex-direction:column;
+padding:20px 20px 28px;
+}
+section{ display:flex; flex-direction:column; flex:1;}
+[hidden]{ display:none!important;}
+button{ font-family:inherit; cursor:pointer;}
+button:focus-visible, a:focus-visible{ outline:3px solid var(--yellow); outline-offset:3px;}
+
+/* ---------- スタート ---------- */
+.badge{
+align-self:center;
+background:var(--ink); color:var(--yellow);
+font-weight:800; font-size:15px; letter-spacing:.08em;
+padding:8px 18px; border-radius:999px;
+box-shadow:0 4px 0 rgba(0,0,0,.35);
+}
+.ball-wrap{ display:flex; justify-content:center; margin:26px 0 6px;}
+.ball{ width:104px; height:104px; animation:bounce 1.6s ease-in-out infinite; filter:drop-shadow(0 14px 14px rgba(0,0,0,.35));}
+@keyframes bounce{ 0%,100%{ transform:translateY(0) rotate(-8deg);} 50%{ transform:translateY(-16px) rotate(10deg);}}
+h1{
+margin:10px 0 0; text-align:center;
+font-size:clamp(38px, 11vw, 54px); line-height:1.22; font-weight:800;
+letter-spacing:.01em;
+text-shadow:0 4px 0 rgba(0,0,0,.28);
+}
+h1.hl{ color:var(--yellow);}
+.lead{
+text-align:center; margin:16px auto 0; max-width:22em;
+font-size:17px; font-weight:700; line-height:1.65; color:var(--mint);
+}
+.type-strip{
+margin:24px -20px 0; overflow:hidden;
+-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+}
+.type-strip-inner{
+display:flex; gap:8px; width:max-content;
+animation:strip 46s linear infinite;
+}
+@keyframes strip{ from{ transform:translateX(0);} to{ transform:translateX(-50%);}}
+.type-chip{
+flex:none; background:rgba(255,255,255,.14); border:2px solid rgba(255,255,255,.35);
+color:#fff; font-weight:800; font-size:14px;
+padding:7px 14px; border-radius:999px; white-space:nowrap;
+}
+.type-chip.rare{ background:var(--yellow); border-color:var(--yellow); color:var(--ink);}
+.start-zone{ margin-top:auto; padding-top:32px;}
+.btn-start{
+width:100%; min-height:84px; border:none; border-radius:24px;
+background:linear-gradient(180deg,#ffe94d,var(--yellow) 55%,var(--yellow-dark));
+color:var(--ink); font-size:28px; font-weight:800; letter-spacing:.04em;
+box-shadow:0 8px 0 #9c7200, 0 18px 28px rgba(0,0,0,.35);
+transition:transform.08s ease, box-shadow.08s ease;
+}
+.btn-start:active{ transform:translateY(6px); box-shadow:0 2px 0 #9c7200, 0 8px 16px rgba(0,0,0,.35);}
+.start-note{ text-align:center; margin:16px 0 0; font-size:14px; font-weight:700; color:rgba(255,255,255,.85);}
+
+/* ---------- 質問 ---------- */
+.progress-track{
+height:10px; border-radius:999px; background:rgba(0,0,0,.35);
+overflow:hidden; box-shadow:inset 0 1px 3px rgba(0,0,0,.4);
+}
+.progress-bar{
+height:100%; width:0%; border-radius:999px;
+background:linear-gradient(90deg,#7dffb0,var(--yellow));
+transition:width.35s ease;
+}
+.q-meta{
+display:flex; justify-content:space-between; align-items:center;
+margin-top:14px; font-weight:800; font-size:15px; color:var(--mint);
+}
+.q-meta .q-count{ color:var(--yellow); font-size:18px;}
+.q-text{
+margin:34px 0 0; text-align:center;
+font-size:clamp(24px, 6.8vw, 34px); line-height:1.45; font-weight:800;
+text-shadow:0 3px 0 rgba(0,0,0,.25);
+min-height:2.9em; display:flex; align-items:center; justify-content:center;
+}
+#quiz-body{ display:flex; flex-direction:column; flex:1; }
+  .choices{ margin-top:auto; padding-top:28px; display:flex; flex-direction:column; gap:16px;}
+.choice{
+width:100%; min-height:104px; border:none; border-radius:24px;
+background:var(--white); color:var(--ink);
+display:flex; align-items:center; gap:16px; text-align:left;
+padding:18px 20px;
+box-shadow:0 7px 0 rgba(0,0,0,.32), 0 16px 24px rgba(0,0,0,.25);
+transition:transform.08s ease, background.12s ease, box-shadow.08s ease;
+}
+.choice:active{ transform:translateY(5px); box-shadow:0 2px 0 rgba(0,0,0,.32);}
+.choice.picked{ background:var(--yellow);}
+.choice .letter{
+flex:none; width:52px; height:52px; border-radius:50%;
+background:var(--green); color:#fff;
+display:flex; align-items:center; justify-content:center;
+font-size:26px; font-weight:800;
+}
+.choice.picked .letter{ background:var(--ink); color:var(--yellow);}
+.choice .choice-main{ font-size:24px; font-weight:800; line-height:1.3;}
+.choice .choice-sub{ font-size:14px; font-weight:700; color:#4c6a58; margin-top:3px; line-height:1.4;}
+.quiz-hint{ text-align:center; margin:18px 0 0; font-size:13px; font-weight:700; color:rgba(255,255,255,.75);}
+.fade-in{ animation:fadeIn.28s ease both;}
+@keyframes fadeIn{ from{ opacity:0; transform:translateY(12px);} to{ opacity:1; transform:none;}}
+
+/* ---------- 分析中 ---------- */
+.analyzing{ align-items:center; justify-content:center; text-align:center;}
+.ball-spin{ width:110px; height:110px; animation:spin 1.1s linear infinite; filter:drop-shadow(0 14px 14px rgba(0,0,0,.35));}
+@keyframes spin{ from{ transform:rotate(0);} to{ transform:rotate(360deg);}}
+.analyzing-text{ margin-top:28px; font-size:28px; font-weight:800; text-shadow:0 3px 0 rgba(0,0,0,.25);}
+.analyzing-sub{ margin-top:10px; font-size:16px; font-weight:700; color:var(--mint); min-height:1.6em;}
+.dots::after{ content:""; animation:dots 1.2s steps(4) infinite;}
+@keyframes dots{ 0%{content:"";} 25%{content:"・";} 50%{content:"・・";} 75%{content:"・・・";}}
+
+/* ---------- 結果 ---------- */
+.result-head{ text-align:center; font-weight:800; font-size:16px; letter-spacing:.14em; color:var(--mint); margin:2px 0 14px;}
+.card{
+background:var(--white); color:var(--ink);
+border-radius:28px; padding:20px 22px 16px;
+box-shadow:0 10px 0 rgba(0,0,0,.28), 0 24px 40px rgba(0,0,0,.35);
+position:relative; overflow:hidden;
+}
+.card::before{
+content:""; position:absolute; inset:0 0 auto 0; height:10px;
+background:repeating-linear-gradient(90deg,var(--green-bright) 0 36px,var(--yellow) 36px 72px);
+}
+.card.rare{
+background:linear-gradient(165deg,#fff8d6 0%,#ffe970 45%,#ffd91a 100%);
+}
+.card-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:4px;}
+.pos-badge{
+background:var(--green); color:#fff; font-weight:800; font-size:14px;
+padding:6px 14px; border-radius:999px; letter-spacing:.06em;
+}
+.card.rare .pos-badge{ background:var(--ink); color:var(--yellow);}
+.rarity-badge{
+background:#fff1f2; color:#d81b4c; border:2px solid #ffc2d1;
+font-weight:800; font-size:14px; padding:5px 12px; border-radius:999px; white-space:nowrap;
+}
+.card.rare .rarity-badge{ background:var(--ink); color:var(--yellow); border-color:var(--ink);}
+.rare-flag{
+display:none; text-align:center; margin-top:14px;
+font-size:17px; font-weight:800; color:#b45309; letter-spacing:.1em;
+}
+.card.rare .rare-flag{ display:block;}
+.type-name{
+text-align:center; margin:14px 0 0;
+font-size:clamp(34px, 9.5vw, 46px); line-height:1.25; font-weight:800;
+}
+.type-suffix{ text-align:center; font-size:17px; font-weight:800; color:#4c6a58; margin-top:2px;}
+.catchcopy{
+text-align:center; margin:12px auto 0; max-width:24em;
+font-size:17px; font-weight:800; line-height:1.55; color:#0a6b32;
+}
+.card.rare .catchcopy{ color:#92400e;}
+.radar-wrap{ display:flex; justify-content:center; margin-top:8px;}
+.radar{ width:min(262px, 76vw); height:auto;}
+.radar .grid{ fill:none; stroke:#d7e6dc; stroke-width:1.5;}
+.radar .axis{ stroke:#d7e6dc; stroke-width:1.5;}
+.radar .area{ fill:rgba(18,161,80,.32); stroke:var(--green-bright); stroke-width:3; stroke-linejoin:round;}
+.card.rare .radar .area{ fill:rgba(245,184,0,.4); stroke:#d97706;}
+.radar .dot{ fill:var(--green);}
+.card.rare .radar .dot{ fill:#92400e;}
+.radar text{ font-family:inherit; font-weight:800; fill:var(--ink);}
+.radar .stat-label{ font-size:15px;}
+.radar .stat-value{ font-size:15px; fill:#0a6b32;}
+.card.rare .radar .stat-value{ fill:#92400e;}
+.tags{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:6px;}
+.tag{
+background:#e7f7ee; color:#0a6b32; border:2px solid #b9e8cc;
+font-weight:800; font-size:14px; padding:6px 14px; border-radius:999px;
+}
+.card.rare .tag{ background:rgba(255,255,255,.65); border-color:#f5b800; color:#92400e;}
+.desc{ margin:12px 2px 0; font-size:15.5px; font-weight:700; line-height:1.75; color:#2c4638;}
+.player-panel{
+margin-top:16px; text-align:center;
+background:linear-gradient(160deg,#0a6b32,#04331a);
+color:#fff; border-radius:20px; padding:16px 18px 14px;
+box-shadow:inset 0 0 0 2px rgba(255,255,255,.25), 0 6px 0 rgba(0,0,0,.18);
+}
+.card.rare .player-panel{ background:linear-gradient(160deg,#10231a,#04331a); box-shadow:inset 0 0 0 2px var(--yellow), 0 6px 0 rgba(0,0,0,.2);}
+.player-lead{ font-size:14px; font-weight:800; letter-spacing:.06em; color:var(--mint);}
+.player-name{ margin-top:4px; font-size:clamp(28px,8vw,36px); line-height:1.25; font-weight:800; color:var(--yellow); text-shadow:0 3px 0 rgba(0,0,0,.3);}
+.player-suffix{ font-size:16px; font-weight:800;}
+.player-why{ margin:8px auto 0; max-width:26em; font-size:14.5px; font-weight:700; line-height:1.65; color:#eafff2;}
+.player-note{ margin-top:8px; font-size:11.5px; font-weight:700; color:rgba(255,255,255,.65);}
+.compat{ margin-top:12px; border-top:2px dashed #d7e6dc; padding-top:10px; display:flex; flex-direction:column; gap:8px;}
+.card.rare .compat{ border-top-color:rgba(146,64,14,.35);}
+.compat-row{ display:flex; align-items:baseline; gap:10px; font-size:15px; font-weight:700; line-height:1.5;}
+.compat-label{ flex:none; font-weight:800; font-size:13px; padding:3px 10px; border-radius:999px;}
+.compat-label.good{ background:#e7f7ee; color:#0a6b32;}
+.compat-label.bad{ background:#fff1f2; color:#d81b4c;}
+.compat-row b{ font-weight:800;}
+.compat-row span{ color:#4c6a58;}
+.card-foot{
+margin-top:16px; text-align:center;
+font-size:13px; font-weight:800; letter-spacing:.06em; color:#7d9a89;
+}
+.card.rare .card-foot{ color:#b45309;}
+.share-zone{ margin-top:16px; display:flex; flex-direction:column; gap:14px;}
+.btn-share{
+display:flex; align-items:center; justify-content:center; gap:12px;
+width:100%; min-height:80px; border-radius:24px; text-decoration:none;
+background:#000; color:#fff; font-size:25px; font-weight:800; letter-spacing:.03em;
+box-shadow:0 8px 0 rgba(0,0,0,.45), 0 18px 28px rgba(0,0,0,.35);
+transition:transform.08s ease, box-shadow.08s ease;
+}
+.btn-share:active{ transform:translateY(6px); box-shadow:0 2px 0 rgba(0,0,0,.45);}
+.btn-share .x-logo{ font-size:30px; font-weight:800; line-height:1;}
+.btn-retry{
+width:100%; min-height:58px; border-radius:20px;
+background:rgba(255,255,255,.14); border:2.5px solid rgba(255,255,255,.65);
+color:#fff; font-size:18px; font-weight:800;
+}
+.btn-retry:active{ background:rgba(255,255,255,.28);}
+.share-note{ text-align:center; margin:2px 0 0; font-size:13px; font-weight:700; color:rgba(255,255,255,.8);}
+.confetti{ position:fixed; top:-16px; z-index:5; pointer-events:none; border-radius:3px;}
+
+
+/* ---------- BGMトグル ---------- */
+.app{ padding-top:68px;}
+.sound-toggle{
+position:fixed; top:calc(12px + env(safe-area-inset-top, 0px)); right:14px; z-index:30;
+background:rgba(4,51,26,.88); color:#fff; border:2px solid rgba(255,255,255,.65);
+font-weight:800; font-size:15px; letter-spacing:.04em;
+padding:10px 16px; border-radius:999px; min-height:46px;
+box-shadow:0 4px 0 rgba(0,0,0,.35); backdrop-filter:blur(4px);
+}
+.sound-toggle:active{ transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.35);}
+.sound-toggle.off{ opacity:.72; color:rgba(255,255,255,.75);}
+
+/* ---------- リフティング ---------- */
+button.ball-wrap{ background:none; border:none; padding:6px; align-self:center;}
+.ball.juggling{ animation:juggle.52s cubic-bezier(.3,.7,.4,1);}
+@keyframes juggle{
+0%{ transform:translateY(0) rotate(0);}
+35%{ transform:translateY(-52px) rotate(170deg) scale(1.06);}
+65%{ transform:translateY(8px) rotate(300deg) scale(.94,1.02);}
+100%{ transform:translateY(0) rotate(360deg);}
+}
+.juggle{
+align-self:center; margin-top:10px;
+background:rgba(0,0,0,.32); color:var(--mint);
+font-weight:800; font-size:14px; padding:7px 16px; border-radius:999px;
+min-height:34px;
+}
+.juggle b{ color:var(--yellow); font-size:17px;}
+
+/* ---------- ピッチ型プログレス ---------- */
+.progress-track{
+height:40px; border-radius:14px; position:relative; overflow:visible;
+border:2.5px solid rgba(255,255,255,.55);
+background:
+repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 44px, rgba(0,0,0,.10) 44px 88px),
+#0d7a3a;
+box-shadow:0 4px 0 rgba(0,0,0,.3);
+}
+.progress-track::before{
+content:""; position:absolute; left:50%; top:0; bottom:0;
+border-left:2.5px solid rgba(255,255,255,.5);
+}
+.progress-track::after{
+content:""; position:absolute; left:50%; top:50%; width:30px; height:30px;
+transform:translate(-50%,-50%); border:2.5px solid rgba(255,255,255,.5); border-radius:50%;
+}
+.progress-bar{
+position:absolute; left:0; top:0; bottom:0; height:auto; border-radius:11px;
+background:linear-gradient(90deg, rgba(125,255,176,.35), rgba(255,217,26,.45));
+transition:width.45s cubic-bezier(.3,.8,.3,1);
+}
+.progress-ball{
+position:absolute; top:50%; left:18px; width:32px; height:32px; z-index:2;
+transform:translate(-50%,-50%);
+transition:left.45s cubic-bezier(.3,.8,.3,1);
+filter:drop-shadow(0 4px 4px rgba(0,0,0,.4));
+pointer-events:none;
+}
+.progress-ball svg{ width:100%; height:100%; display:block;}
+.progress-ball.kick svg{ animation:ballKick.45s ease;}
+@keyframes ballKick{
+0%{ transform:scale(1) rotate(0);}
+35%{ transform:scale(1.3,.85) rotate(120deg);}
+70%{ transform:scale(.92,1.12) rotate(260deg);}
+100%{ transform:scale(1) rotate(360deg);}
+}
+.progress-goal{
+position:absolute; right:5px; top:50%; transform:translateY(-50%);
+width:24px; height:28px; z-index:1;
+border:3px solid #fff; border-left:none; border-radius:0 4px 4px 0;
+background:
+repeating-linear-gradient(0deg, rgba(255,255,255,.55) 0 1.5px, transparent 1.5px 6px),
+repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 1.5px, transparent 1.5px 6px),
+rgba(255,255,255,.14);
+}
+.q-ball{ width:36px; height:36px; flex:none; filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));}
+.q-ball svg{ width:100%; height:100%; display:block;}
+.q-ball.hop{ animation:hop.55s cubic-bezier(.3,.7,.4,1);}
+@keyframes hop{
+0%{ transform:translateY(0) rotate(0);}
+40%{ transform:translateY(-16px) rotate(180deg);}
+75%{ transform:translateY(3px) rotate(320deg);}
+100%{ transform:translateY(0) rotate(360deg);}
+}
+
+/* ---------- 質問のパス遷移 ---------- */
+.fade-in{ animation:passIn.34s cubic-bezier(.2,.8,.3,1) both;}
+@keyframes passIn{
+from{ opacity:0; transform:translateX(72px) rotate(1.4deg);}
+to{ opacity:1; transform:none;}
+}
+#quiz-body.fade-in .choice{ animation:choiceIn.38s cubic-bezier(.2,.9,.3,1.15) both;}
+#quiz-body.fade-in .choice:nth-child(2){ animation-delay:.08s;}
+@keyframes choiceIn{
+from{ opacity:0; transform:translateY(26px) scale(.96);}
+to{ opacity:1; transform:none;}
+}
+@media (hover:hover){
+.choice:hover{ transform:translateY(-3px);}
+.btn-start:hover{ transform:translateY(-2px);}
+}
+.choice.picked{ transform:scale(1.025);}
+.choice.picked .letter{ animation:letterSpin.4s ease;}
+@keyframes letterSpin{ from{ transform:rotate(0) scale(1);} 50%{ transform:rotate(180deg) scale(1.25);} to{ transform:rotate(360deg) scale(1);}}
+
+/* ---------- 分析中 ---------- */
+.ball-spin{ animation:spinBounce 1s cubic-bezier(.3,.7,.4,1) infinite;}
+@keyframes spinBounce{
+0%{ transform:translateY(0) rotate(0);}
+35%{ transform:translateY(-30px) rotate(150deg);}
+65%{ transform:translateY(6px) rotate(270deg) scale(.95,1.03);}
+100%{ transform:translateY(0) rotate(360deg);}
+}
+.analyzing-text{ animation:pulseText 1s ease-in-out infinite;}
+@keyframes pulseText{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.05);}}
+
+/* ---------- 結果カード演出 ---------- */
+#screen-result{ perspective:1000px;}
+.card.flip-in{ animation:flipIn.75s cubic-bezier(.2,.9,.3,1.15) both;}
+@keyframes flipIn{
+from{ opacity:0; transform:rotateY(-78deg) translateY(30px) scale(.92);}
+60%{ opacity:1;}
+to{ opacity:1; transform:rotateY(0) translateY(0) scale(1);}
+}
+.card.flip-in .type-name{ animation:popIn.55s cubic-bezier(.2,.9,.3,1.4).38s both;}
+@keyframes popIn{
+from{ opacity:0; transform:scale(.6);}
+to{ opacity:1; transform:scale(1);}
+}
+.overall{
+margin:12px auto 0; width:fit-content;
+background:var(--ink); color:var(--yellow);
+font-weight:800; font-size:16px; letter-spacing:.05em;
+padding:7px 18px; border-radius:999px;
+}
+.radar .area{ transform-box:fill-box; transform-origin:center; animation:radarGrow.85s cubic-bezier(.2,.9,.3,1.2).3s both;}
+@keyframes radarGrow{ from{ transform:scale(.15); opacity:0;} to{ transform:scale(1); opacity:1;}}
+.card.rare.flip-in{
+animation:flipIn.95s cubic-bezier(.2,.9,.3,1.1) both, rareGlow 1.5s ease-in-out.95s infinite alternate;
+}
+@keyframes rareGlow{
+from{ box-shadow:0 10px 0 rgba(0,0,0,.28), 0 0 22px 4px rgba(255,217,26,.55), 0 24px 40px rgba(0,0,0,.35);}
+to{ box-shadow:0 10px 0 rgba(0,0,0,.28), 0 0 52px 14px rgba(255,217,26,.95), 0 24px 40px rgba(0,0,0,.35);}
+}
+.card.rare::after{
+content:""; position:absolute; inset:0; pointer-events:none;
+background:linear-gradient(115deg, transparent 32%, rgba(255,255,255,.6) 49%, transparent 64%);
+transform:translateX(-130%);
+animation:shine 2.8s ease-in-out infinite;
+}
+@keyframes shine{
+0%{ transform:translateX(-130%);}
+45%,100%{ transform:translateX(130%);}
+}
+.rare-flag{ animation:pulseText 1s ease-in-out infinite;}
+
+@media (prefers-reduced-motion: reduce){
+.ball,.ball-spin,.type-strip-inner,.ball.juggling,.q-ball.hop,.analyzing-text,.rare-flag{ animation:none;}
+.fade-in,.card.flip-in,.card.rare.flip-in,.card.flip-in .type-name,.radar .area,#quiz-body.fade-in .choice{ animation:none;}
+.card.rare::after{ animation:none; display:none;}
+.progress-bar,.progress-ball{ transition:none;}
+}
+</style>
+</head>
+<body>
+<div class="pitch" aria-hidden="true"></div>
+<button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true" aria-label="BGMと効果音のオン・オフ">♪ BGM ON</button>
+
+<main class="app">
+
+<!-- スタート -->
+<section id="screen-start">
+<div class="badge">全7問・30秒で完了</div>
+<button class="ball-wrap" id="btn-ball" type="button" aria-label="ボールをタップしてリフティング">
+<svg class="ball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#fff"/><polygon points="50,32 67,44 60,64 40,64 33,44" fill="#10231a"/><path d="M50 32V8M67 44l22-8M60 64l14 19M40 64L26 83M33 44L11 36" stroke="#10231a" stroke-width="4" fill="none"/><circle cx="50" cy="50" r="47" fill="none" stroke="#10231a" stroke-width="3"/></svg>
+</button>
+<div class="juggle" id="juggle">ボールをタップでリフティング！</div>
+<h1>あなたはどの<br /><span class="hl">サッカー選手</span><br />タイプ？</h1>
+<p class="lead">7つの質問に答えるだけ。<br />32タイプの中から診断して、最後に似ている実在選手を教えます。</p>
+<div class="type-strip" aria-hidden="true"><div class="type-strip-inner" id="type-strip"></div></div>
+<div class="start-zone">
+<button class="btn-start" id="btn-start" type="button">診断スタート</button>
+<p class="start-note">♪ タップでBGMスタート／レア「幻の10番」は約1.6%…！</p>
+</div>
+</section>
+
+<!-- 質問 -->
+<section id="screen-quiz" hidden>
+<div class="progress-track" role="progressbar" aria-label="診断の進み具合" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" id="progress">
+<div class="progress-bar" id="progress-bar"></div>
+<span class="progress-goal" aria-hidden="true"></span>
+<span class="progress-ball" id="progress-ball" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#fff"/><polygon points="50,32 67,44 60,64 40,64 33,44" fill="#10231a"/><path d="M50 32V8M67 44l22-8M60 64l14 19M40 64L26 83M33 44L11 36" stroke="#10231a" stroke-width="5" fill="none"/><circle cx="50" cy="50" r="47" fill="none" stroke="#10231a" stroke-width="4"/></svg></span>
+</div>
+<div class="q-meta"><span class="q-count" id="q-count">Q1 / 7</span><span class="q-ball" id="q-ball" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#fff"/><polygon points="50,32 67,44 60,64 40,64 33,44" fill="#10231a"/><path d="M50 32V8M67 44l22-8M60 64l14 19M40 64L26 83M33 44L11 36" stroke="#10231a" stroke-width="5" fill="none"/><circle cx="50" cy="50" r="47" fill="none" stroke="#10231a" stroke-width="4"/></svg></span><span>直感で選んでOK</span></div>
+<div id="quiz-body">
+<p class="q-text" id="q-text"></p>
+<div class="choices">
+<button class="choice" id="choice-a" type="button">
+<span class="letter">A</span>
+<span><span class="choice-main" id="choice-a-main"></span><div class="choice-sub" id="choice-a-sub"></div></span>
+</button>
+<button class="choice" id="choice-b" type="button">
+<span class="letter">B</span>
+<span><span class="choice-main" id="choice-b-main"></span><div class="choice-sub" id="choice-b-sub"></div></span>
+</button>
+</div>
+<p class="quiz-hint">タップすると次の質問へ進みます</p>
+</div>
+</section>
+
+<!-- 分析中 -->
+<section id="screen-analyzing" class="analyzing" hidden aria-live="polite">
+<svg class="ball-spin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#fff"/><polygon points="50,32 67,44 60,64 40,64 33,44" fill="#10231a"/><path d="M50 32V8M67 44l22-8M60 64l14 19M40 64L26 83M33 44L11 36" stroke="#10231a" stroke-width="4" fill="none"/><circle cx="50" cy="50" r="47" fill="none" stroke="#10231a" stroke-width="3"/></svg>
+<div class="analyzing-text" id="analyzing-title">分析中<span class="dots"></span></div>
+<div class="analyzing-sub" id="analyzing-sub">プレースタイルを読み取っています</div>
+</section>
+
+<!-- 結果 -->
+<section id="screen-result" hidden>
+<div class="result-head">― 診断結果 ―</div>
+<div class="card" id="result-card">
+<div class="card-top">
+<span class="pos-badge" id="pos-badge"></span>
+<span class="rarity-badge" id="rarity-badge"></span>
+</div>
+<div class="rare-flag">★ レアタイプ出現 ★</div>
+<div class="type-name" id="type-name"></div>
+<div class="type-suffix">タイプ</div>
+<p class="catchcopy" id="catchcopy"></p>
+<div class="overall" id="overall"></div>
+<div class="radar-wrap" id="radar-wrap"></div>
+<div class="tags" id="tags"></div>
+<p class="desc" id="desc"></p>
+<div class="player-panel">
+<div class="player-lead">あなたのプレースタイルは</div>
+<div class="player-name" id="player-name"></div>
+<div class="player-suffix">に似ています</div>
+<p class="player-why" id="player-why"></p>
+<div class="player-note">※プレースタイルの例えです</div>
+</div>
+<div class="compat">
+<div class="compat-row"><span class="compat-label good">相性◎</span><div><b id="good-type"></b> <span id="good-reason"></span></div></div>
+<div class="compat-row"><span class="compat-label bad">苦手△</span><div><b id="bad-type"></b> <span id="bad-reason"></span></div></div>
+</div>
+<div class="card-foot">#サッカー選手タイプ診断</div>
+</div>
+<div class="share-zone">
+<a class="btn-share" id="btn-share" href="#" target="_blank" rel="noopener"><span class="x-logo">X</span>でシェアする</a>
+<button class="btn-retry" id="btn-retry" type="button">もう一度診断する</button>
+<p class="share-note">結果カードをスクショして投稿するのもおすすめ</p>
+</div>
+</section>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ===== 質問（axis: タイプ判定に使う軸 / tag: 武器タグ / stats: 能力値への補正） ===== */
+var QUESTIONS = [
+{ text:"試合終盤、1点リード。どうする？",
+a:{ main:"守り切る", sub:"全員でゴール前を固める", axis:"atk", val:0, stats:{def:4, men:2}},
+b:{ main:"追加点を狙う", sub:"攻めて試合を決めにいく", axis:"atk", val:1, stats:{atk:4}}},
+{ text:"試合で輝くなら、どっち？",
+a:{ main:"最初から支配する", sub:"90分間、試合をコントロール", tag:"支配力", stats:{jud:3, sta:2}},
+b:{ main:"終盤に流れを変える", sub:"大事な場面で一発決める", tag:"勝負強さ", stats:{atk:3, men:3}}},
+{ text:"ピンチを打開するなら？",
+a:{ main:"味方との連携", sub:"パスをつないで崩す", axis:"solo", val:0, stats:{jud:3}},
+b:{ main:"自分の突破", sub:"ドリブルで切り開く", axis:"solo", val:1, stats:{atk:3, men:2}}},
+{ text:"チームでの役割は？",
+a:{ main:"黙々と仕事をこなす", sub:"自分のタスクを完璧に", axis:"leader", val:0, tag:"縁の下の力", stats:{def:3, jud:2}},
+b:{ main:"声を出して引っ張る", sub:"チーム全体を動かす", axis:"leader", val:1, tag:"リーダーシップ", stats:{men:4}}},
+{ text:"相手と競り合う場面では？",
+a:{ main:"体を張ってぶつかる", sub:"絶対に負けない気持ちで", axis:"cool", val:0, stats:{def:3, sta:2, men:2}},
+b:{ main:"冷静に位置を取る", sub:"先を読んで先回りする", axis:"cool", val:1, stats:{jud:4, def:2}}},
+{ text:"走りで勝負するなら？",
+a:{ main:"最後まで走り切る", sub:"90分止まらないスタミナ", tag:"スタミナ", stats:{sta:5}},
+b:{ main:"一瞬で加速する", sub:"爆発的なスピードで置き去り", tag:"瞬発力", stats:{atk:2, sta:2}}},
+{ text:"磨きたい武器は？",
+a:{ main:"正確さと安定感", sub:"ミスのない確実なプレー", axis:"speed", val:0, stats:{jud:3, def:2}},
+b:{ main:"スピードとひらめき", sub:"予測不能な一瞬の閃き", axis:"speed", val:1, stats:{atk:3, jud:2}}}
+];
+
+/* ===== 32タイプ＋レア（stats: 攻撃・守備・判断・スタミナ・メンタル） ===== */
+var TYPES = {
+shippun: { name:"疾風のエース", pos:"FW / WG", rarity:3.1, stats:[94,46,74,90,86],
+catchcopy:"止められない加速で、試合を一気に決める",
+desc:"ボールを持てば一気にゴールへ。声でもプレーでも前線を引っ張り、相手DFに一番の恐怖を与えるタイプです。",
+player:"ムバッペ", why:"一瞬の加速で裏へ抜け出し、自分で勝負を決めにいくところ",
+good:["精密司令塔","裏への最高のパスを届けてくれる"], bad:["冷静な番人","先回りしてコースを消してくる"]},
+idaten: { name:"韋駄天ウインガー", pos:"WG", rarity:3.1, stats:[90,50,72,93,80],
+catchcopy:"一度走り出したら、誰も追いつけない",
+desc:"サイドでボールを持った瞬間、スタジアムが沸くタイプ。圧倒的なスピードで相手を置き去りにし、攻撃に一気に火をつけます。",
+player:"伊東純也", why:"縦への圧倒的なスピードでサイドを切り裂くところ",
+good:["ワンタッチの魔術師","一瞬で前を向かせてくれる"], bad:["疾風の守護者","スピード勝負でも簡単には抜かせない"]},
+gowan: { name:"豪腕ストライカー", pos:"FW", rarity:3.1, stats:[96,44,72,84,92],
+catchcopy:"パワーでねじ込む、前線の絶対的エース",
+desc:"競り合いでもシュートでも、力強さで相手を圧倒。存在そのものが味方の自信になる、頼れる点取り屋です。",
+player:"ハーランド", why:"圧倒的なパワーと決定力で前線を引っ張るところ",
+good:["司令塔","決めやすいパスを届けてくれる"], bad:["鉄壁の守護神","体を張ってがっちり止めにくる"]},
+hunter: { name:"ゴールハンター", pos:"FW", rarity:3.1, stats:[97,42,80,76,88],
+catchcopy:"ワンチャンスを仕留める、生まれながらの点取り屋",
+desc:"試合が膠着しても、あなたには関係なし。ゴール前での位置取りと正確なフィニッシュは天性のものです。",
+player:"レヴァンドフスキ", why:"ゴール前での位置取りと、正確に決め切るフィニッシュ",
+good:["司令塔","最高のパスを届けてくれる"], bad:["守護神キーパー","最後の最後で立ちはだかる"]},
+miwaku: { name:"魅惑の天才", pos:"FW / MF", rarity:3.1, stats:[93,40,86,78,82],
+catchcopy:"観客を沸かせる、ショーマン型アタッカー",
+desc:"予測不能なドリブルとひらめきで、停滞した試合を一瞬で動かします。チームの主役として輝くエンターテイナーです。",
+player:"ネイマール", why:"自由なドリブルとひらめきで観客を沸かせるところ",
+good:["影の盾","自由の代償をカバーしてくれる"], bad:["冷静な番人","冷静にコースを消してくる"]},
+trickster: { name:"トリックスター", pos:"WG / MF", rarity:3.1, stats:[91,44,84,82,76],
+catchcopy:"静かな駆け引きから、一瞬で抜き去る",
+desc:"派手に騒がず、相手との間合いを測って一気に勝負。あなたの突破は、見ている人をワクワクさせる芸術です。",
+player:"三笘薫", why:"相手との間合いを測り、一瞬の加速で抜き去るところ",
+good:["静かなる運び屋","いい形でボールを届けてくれる"], bad:["最終ラインの将","複数人で囲んで止めにくる"]},
+kimekiru: { name:"決め切る司令塔", pos:"FW", rarity:3.1, stats:[92,52,90,74,90],
+catchcopy:"組み立てもフィニッシュも、自分でやる",
+desc:"下がって味方を活かし、最後は自分で決める。攻撃の中心として、チーム全体を動かせる万能エースです。",
+player:"ハリー・ケイン", why:"下がって組み立てもし、最後は自分で決め切るところ",
+good:["韋駄天ウインガー","裏へ走って選択肢を増やしてくれる"], bad:["試合の支配者","中盤で自由を奪ってくる"]},
+shokunin: { name:"職人ドリブラー", pos:"MF / FW", rarity:3.1, stats:[88,46,86,72,78],
+catchcopy:"狭い局面でもボールを失わない、技術の持ち主",
+desc:"囲まれても打開できる足元の技術が武器。正確さと冷静さで、相手が一番嫌がる存在になれます。",
+player:"久保建英", why:"狭い局面でもボールを失わない、細かいタッチの技術",
+good:["影の盾","失ってもカバーしてくれる安心感"], bad:["闘将キャプテン","「シンプルに」と言われがち"]},
+kibaku: { name:"起爆剤アタッカー", pos:"FW / WG", rarity:3.1, stats:[93,54,80,88,88],
+catchcopy:"勢いと声で、攻撃に火をつける",
+desc:"走って、仕掛けて、味方も巻き込む。あなたの熱量が入った瞬間、チームの攻撃が一段速くなります。",
+player:"モハメド・サラー", why:"スピードと決定力で、攻撃の中心として引っ張るところ",
+good:["空間ハンター","空いたスペースをうまく使ってくれる"], bad:["疾風の守護者","裏を取らせてくれない"]},
+denko: { name:"電光石火のフィニッシャー", pos:"FW / WG", rarity:3.1, stats:[94,48,78,86,84],
+catchcopy:"スピードに乗ったまま、正確に決め切る",
+desc:"連携の中で一気に加速し、最後は冷静にゴールへ。勝負どころで流れを変える、切り札の才能があります。",
+player:"ソン・フンミン", why:"スピードに乗ったまま、正確に決め切るところ",
+good:["司令塔","出てすぐ最高のパスが来る"], bad:["冷静な番人","勢いを冷静にいなしてくる"]},
+nekketsuPM: { name:"熱血プレーメーカー", pos:"MF", rarity:3.1, stats:[86,58,88,82,94],
+catchcopy:"声とラストパスで、チームを勝たせる",
+desc:"味方を鼓舞しながら、決定的なパスを通す司令塔。苦しい時間帯ほど、あなたの存在感が増します。",
+player:"ブルーノ・フェルナンデス", why:"声でチームを引っ張りながら、決定的なパスを通すところ",
+good:["ゴールハンター","あなたのパスを決め切ってくれる"], bad:["試合の支配者","中盤の主導権を握ってくる"]},
+kukan: { name:"空間ハンター", pos:"FW / MF", rarity:3.1, stats:[88,56,92,80,82],
+catchcopy:"空いたスペースを、誰より先に見つける",
+desc:"派手さはなくても、常にいい場所にいる。連携の中でチャンスを作り続ける、玄人好みの賢い選手です。",
+player:"トーマス・ミュラー", why:"空いたスペースを見つけて、連携の中でチャンスを作るところ",
+good:["起爆剤アタッカー","あなたの動きを活かしてくれる"], bad:["最終ラインの将","位置取りを読んでくる"]},
+onetouch: { name:"ワンタッチの魔術師", pos:"MF", rarity:2.3, stats:[86,56,96,74,86],
+catchcopy:"触れるたびに、攻撃が加速する",
+desc:"ボールを受ける前に、もう次の絵が見えている。あなたのパス1本で相手の守備は一瞬で崩れます。",
+player:"デ・ブライネ", why:"一瞬で守備を崩す、正確で鋭いラストパス",
+good:["疾風のエース","加速した攻撃を仕上げてくれる"], bad:["鉄壁の守護神","体を当てられると苦しい"]},
+hirameki: { name:"閃きのゲームメーカー", pos:"MF", rarity:2.3, stats:[84,54,94,76,80],
+catchcopy:"静かに、でも確実に試合を動かす",
+desc:"冷静な判断と一瞬のひらめきで、連携の中心になるタイプ。ボールを持てば、攻撃が滑らかに流れ出します。",
+player:"ペドリ", why:"冷静にボールを受け、ひらめきで攻撃を滑らかにするところ",
+good:["トリックスター","いい形で前を向かせてあげられる"], bad:["ボール奪取マシン","執拗にボールを奪いにくる"]},
+shireito: { name:"司令塔", pos:"MF", rarity:3.1, stats:[82,58,97,74,88],
+catchcopy:"ピッチ全体が見えている、試合の設計者",
+desc:"味方の動きも相手の狙いも、全部お見通し。あなたのパス1本で攻撃の絵が完成します。チームの頭脳です。",
+player:"モドリッチ", why:"ピッチ全体を見渡し、パスで試合を設計するところ",
+good:["ゴールハンター","あなたのパスを決め切ってくれる"], bad:["熱血ファイター","激しく寄せて自由を奪ってくる"]},
+seimitsu: { name:"精密司令塔", pos:"MF", rarity:3.1, stats:[80,60,96,72,86],
+catchcopy:"ミスのないパスで、静かに試合を支配する",
+desc:"正確さと安定感が最大の武器。騒がず、しかし確実にチームのリズムを作る、監督が最も信頼するタイプです。",
+player:"トニ・クロース", why:"ミスのない正確なパスで、静かに試合を支配するところ",
+good:["疾風のエース","裏へのパスを活かしてくれる"], bad:["起爆剤アタッカー","勢いでリズムを壊してくる"]},
+nekketsu: { name:"熱血ファイター", pos:"MF / DF", rarity:3.1, stats:[70,84,74,94,95],
+catchcopy:"闘志で流れを変える、チームのエンジン",
+desc:"走って、ぶつかって、また走る。あなたの熱量は味方にも伝染し、試合の流れそのものを変えてしまいます。",
+player:"遠藤航", why:"激しい守備と声で、中盤からチームを引っ張るところ",
+good:["闘将キャプテン","熱量が共鳴して最強に"], bad:["閃きのゲームメーカー","ひらめきでいなしてくる"]},
+dasshu: { name:"ボール奪取マシン", pos:"MF / DF", rarity:3.1, stats:[62,90,84,95,86],
+catchcopy:"どこにでも現れて、ボールを奪い返す",
+desc:"黙々と走り続け、危険な場所に必ず顔を出す。派手さはなくても、チームに欠かせない守備の要です。",
+player:"カンテ", why:"どこにでも現れてボールを奪い返す、献身的な守備",
+good:["職人ドリブラー","自由にやらせてあげられる"], bad:["精密司令塔","正確なパスでいなしてくる"]},
+kuchu: { name:"空中戦の王者", pos:"FW / DF", rarity:3.1, stats:[84,76,68,84,94],
+catchcopy:"空のボールは、全部自分のもの",
+desc:"競り合いでは絶対に負けないフィジカルと度胸の持ち主。セットプレーでは攻守どちらでも主役になれます。",
+player:"クリスティアーノ・ロナウド", why:"圧倒的な跳躍力で空中戦を制し、勝負にこだわるところ",
+good:["熱血プレーメーカー","いいボールを入れてくれる"], bad:["トリックスター","足元の駆け引きが苦手"]},
+power: { name:"パワーファイター", pos:"DF", rarity:3.1, stats:[58,92,72,86,92],
+catchcopy:"体を張って、相手をねじ伏せる",
+desc:"1対1の競り合いでは絶対に引かない。あなたの強さが、チームに「守れる」という安心を与えます。",
+player:"リュディガー", why:"体を張った激しい守備で、相手FWをねじ伏せるところ",
+good:["冷静な番人","冷静さでバランスを取ってくれる"], bad:["魅惑の天才","予測不能な動きが苦手"]},
+reisei: { name:"冷静な番人", pos:"DF", rarity:3.1, stats:[56,95,94,78,95],
+catchcopy:"慌てない。だから、崩れない",
+desc:"どんなピンチでも表情ひとつ変えない守備の要。先を読む力と声かけで、最終ライン全体を統率します。",
+player:"ファン・ダイク", why:"冷静な読みと統率力で、最終ライン全体を守るところ",
+good:["鉄壁の守護神","組めば最強の最終ライン"], bad:["疾風のエース","圧倒的な加速が脅威"]},
+hayateMamori: { name:"疾風の守護者", pos:"DF", rarity:3.1, stats:[60,90,86,90,84],
+catchcopy:"速さと冷静さで、裏を消す",
+desc:"相手のスピードにも慌てず対応できる、現代的な守備者。黙々と仕事をこなす安定感が光ります。",
+player:"冨安健洋", why:"スピードと冷静さを兼ね備え、裏のスペースを消すところ",
+good:["冷静な番人","組めば裏も正面も安心"], bad:["空中戦の王者","高さの勝負を挑んでくる"]},
+saishu: { name:"最終ラインの将", pos:"DF", rarity:3.1, stats:[54,93,92,70,94],
+catchcopy:"経験と声で、守備を完成させる",
+desc:"正確な位置取りと的確な指示で、味方全員を正しい場所へ。守備の完成度を一段上げるリーダーです。",
+player:"ティアゴ・シウバ", why:"正確な位置取りと声かけで、最終ラインを統率するところ",
+good:["守護神キーパー","前を固めて最高の相方に"], bad:["電光石火のフィニッシャー","一瞬の加速で裏を狙ってくる"]},
+keeper: { name:"守護神キーパー", pos:"GK", rarity:3.1, stats:[36,96,90,62,96],
+catchcopy:"最後の1秒まで、ゴールを守り抜く",
+desc:"チームの命運を背負う、孤高のポジションが似合うあなた。反応速度と度胸、そして集中力は本物です。",
+player:"クルトワ", why:"大きな体と反応速度で、決定的な場面を止めるところ",
+good:["最終ラインの将","前を固めてくれる最高の相方"], bad:["ゴールハンター","ワンチャンスを決めにくる天敵"]},
+tosho: { name:"闘将キャプテン", pos:"MF / DF", rarity:3.1, stats:[76,80,84,92,97],
+catchcopy:"声と背中でチームを勝たせるリーダー",
+desc:"苦しい時間帯ほど輝く、チームの心臓。あなたの声と闘う姿勢が、味方全員のギアを一段上げます。",
+player:"デクラン・ライス", why:"中盤で走って奪い、チームを前へ押し上げるところ",
+good:["熱血ファイター","一緒にチームを燃やせる"], bad:["魅惑の天才","自由人すぎて統率が難しい"]},
+banno: { name:"万能型オールラウンダー", pos:"MF", rarity:3.1, stats:[80,80,84,92,84],
+catchcopy:"どこでもできる。だから、どこでも頼られる",
+desc:"攻守に穴がなく、どんな役割もこなせる万能選手。チームが困ったとき、真っ先に頼られるのはあなたです。",
+player:"バルベルデ", why:"走力と万能さで、攻守どこでも仕事をこなすところ",
+good:["闘将キャプテン","どんな戦術にも対応できる"], bad:["トリックスター","予測不能さに振り回される"]},
+teppeki: { name:"鉄壁の守護神", pos:"DF", rarity:3.1, stats:[42,96,86,78,94],
+catchcopy:"ここは通さない。チーム最後の砦",
+desc:"相手FWが一番対峙したくない相手、それがあなた。声かけと体を張る覚悟で、守備全体を固めます。",
+player:"ルベン・ディアス", why:"声と体を張る守備で、最終ラインを固めるところ",
+good:["影の盾","前で潰して守りを楽にしてくれる"], bad:["豪腕ストライカー","パワーで押し込んでくる"]},
+kageTate: { name:"影の盾", pos:"MF / DF", rarity:3.1, stats:[58,88,88,88,84],
+catchcopy:"目立たないのに、いないと回らない",
+desc:"危険を未然に消す読みと献身性は、玄人が一番評価する才能。チームのバランスはあなたが支えています。",
+player:"守田英正", why:"危険を未然に消し、黙々とチームのバランスを支えるところ",
+good:["魅惑の天才","自由にやらせてあげられる"], bad:["熱血プレーメーカー","決定的なパスを通してくる"]},
+shihai: { name:"試合の支配者", pos:"MF", rarity:3.1, stats:[74,84,97,80,90],
+catchcopy:"中盤を制する者が、試合を制する",
+desc:"冷静な判断と正確なパスで、試合のテンポを完全にコントロール。声でもチームを動かせる司令塔です。",
+player:"ロドリ", why:"中盤で試合のテンポを支配し、攻守をつなぐところ",
+good:["閃きのゲームメーカー","前でひらめきを発揮してくれる"], bad:["熱血ファイター","激しいプレスで自由を奪ってくる"]},
+hakobiya: { name:"静かなる運び屋", pos:"MF", rarity:3.1, stats:[76,74,92,82,82],
+catchcopy:"運んで、つないで、攻撃を始める",
+desc:"ボールを持って前へ運ぶ力と、冷静な連携が武器。派手さはなくても、攻撃の起点として欠かせない存在です。",
+player:"フレンキー・デ・ヨング", why:"ボールを持って前へ運び、攻撃の起点になるところ",
+good:["トリックスター","いい形でボールを届けてあげられる"], bad:["ボール奪取マシン","執拗に寄せてくる"]},
+buildupGK: { name:"ビルドアップの起点", pos:"GK", rarity:3.1, stats:[48,92,94,64,92],
+catchcopy:"守るだけじゃない、攻撃はここから始まる",
+desc:"正確なキックと冷静な判断で、最後尾から攻撃を組み立てる現代型キーパー。声かけでも守備を統率します。",
+player:"アリソン・ベッカー", why:"正確なキックで最後尾から攻撃を組み立てるところ",
+good:["冷静なビルドアッパー","後ろから滑らかに繋げる"], bad:["疾風のエース","裏への抜け出しが脅威"]},
+buildupCB: { name:"冷静なビルドアッパー", pos:"DF", rarity:3.1, stats:[58,90,92,74,88],
+catchcopy:"後ろから、正確に試合を組み立てる",
+desc:"慌てず正確にボールを繋ぎ、守備でも位置取りで勝負。静かにチームの土台を支えるタイプです。",
+player:"板倉滉", why:"冷静な位置取りと正確なパスで、後ろから組み立てるところ",
+good:["ビルドアップの起点","後ろから滑らかに繋げる"], bad:["豪腕ストライカー","パワーで押し込んでくる"]},
+maboroshi: { name:"幻の10番", pos:"MF", rarity:1.6, rare:true, stats:[96,66,98,82,92],
+catchcopy:"見えた人だけが知る、伝説の10番",
+desc:"攻める度胸、味方を活かす視野、冷静な判断、そして一瞬のひらめき。すべてを兼ね備えた、めったに現れない天才タイプです。出会えた人はラッキー。",
+player:"メッシ", why:"ドリブルもパスも決定力も、すべてを兼ね備えているところ",
+good:["ゴールハンター","あなたの魔法をゴールに変える"], bad:["冷静な番人","唯一、動きを読んでくる存在"]}
+};
+
+/* 軸の組み合わせ（攻/個/冷/速/声）→ 32タイプ */
+var COMBO = {
+"1,1,0,1,1":"shippun", "1,1,0,1,0":"idaten",
+"1,1,0,0,1":"gowan", "1,1,0,0,0":"hunter",
+"1,1,1,1,1":"miwaku", "1,1,1,1,0":"trickster",
+"1,1,1,0,1":"kimekiru", "1,1,1,0,0":"shokunin",
+"1,0,0,1,1":"kibaku", "1,0,0,1,0":"denko",
+"1,0,0,0,1":"nekketsuPM", "1,0,0,0,0":"kukan",
+"1,0,1,1,1":"onetouch", "1,0,1,1,0":"hirameki",
+"1,0,1,0,1":"shireito", "1,0,1,0,0":"seimitsu",
+"0,1,0,1,1":"nekketsu", "0,1,0,1,0":"dasshu",
+"0,1,0,0,1":"kuchu", "0,1,0,0,0":"power",
+"0,1,1,1,1":"reisei", "0,1,1,1,0":"hayateMamori",
+"0,1,1,0,1":"saishu", "0,1,1,0,0":"keeper",
+"0,0,0,1,1":"tosho", "0,0,0,1,0":"banno",
+"0,0,0,0,1":"teppeki", "0,0,0,0,0":"kageTate",
+"0,0,1,1,1":"shihai", "0,0,1,1,0":"hakobiya",
+"0,0,1,0,1":"buildupGK", "0,0,1,0,0":"buildupCB"
+};
+var STAT_LABELS = ["攻撃","守備","判断","スタミナ","メンタル"];
+var STAT_KEYS = ["atk","def","jud","sta","men"];
+
+var screens = {
+start: document.getElementById("screen-start"),
+quiz: document.getElementById("screen-quiz"),
+analyzing: document.getElementById("screen-analyzing"),
+result: document.getElementById("screen-result")
+};
+function show(name){
+Object.keys(screens).forEach(function(k){ screens[k].hidden = (k!== name);});
+window.scrollTo(0,0);
+}
+
+/* スタート画面のタイプ帯 */
+(function buildStrip(){
+var names = Object.keys(TYPES).map(function(k){ return TYPES[k];});
+var html = "";
+for (var r = 0; r < 2; r++){
+names.forEach(function(t){
+html += '<span class="type-chip' + (t.rare? " rare": "") + '">' + t.name + (t.rare? " ★レア": "") + "</span>";
+});
+}
+document.getElementById("type-strip").innerHTML = html;
+})();
+
+
+/* ===== サウンド（WebAudio生成BGM＋効果音・外部ファイルなし） ===== */
+var AC = null, masterGain = null, bgmGain = null, sfxGain = null, noiseBuf = null;
+var bgmTimer = null, nextNoteTime = 0, bgmStep = 0;
+var bgmMode = "calm"; /* calm / quiz / analyze / result */
+var soundOn = true;
+var CHORDS = [ /* C - G - Am - F */
+{ root:36, notes:[60,64,67] },
+{ root:43, notes:[59,62,67] },
+{ root:45, notes:[57,60,64] },
+{ root:41, notes:[57,60,65] }
+];
+var MEL = [ /* コード音のインデックス（null=休符） */
+[0,null,1,null,2,null,1,null],
+[2,null,1,null,0,null,1,null],
+[1,null,2,null,1,null,0,null],
+[0,null,1,2,null,1,null,null]
+];
+function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+function setMode(m){ bgmMode = m; }
+function updateToggle(){
+var btn = document.getElementById("sound-toggle");
+btn.textContent = soundOn? "♪ BGM ON": "♪ BGM OFF";
+btn.setAttribute("aria-pressed", String(soundOn));
+btn.classList.toggle("off",!soundOn);
+}
+function ensureAudio(){
+if (AC){
+if (AC.state === "suspended" && soundOn) AC.resume();
+return;
+}
+var Ctx = window.AudioContext || window.webkitAudioContext;
+if (!Ctx) return;
+AC = new Ctx();
+masterGain = AC.createGain();
+masterGain.gain.value = soundOn? 0.9: 0;
+masterGain.connect(AC.destination);
+bgmGain = AC.createGain(); bgmGain.gain.value = 0.42; bgmGain.connect(masterGain);
+sfxGain = AC.createGain(); sfxGain.gain.value = 0.95; sfxGain.connect(masterGain);
+noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+var d = noiseBuf.getChannelData(0);
+for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+nextNoteTime = AC.currentTime + 0.08;
+bgmStep = 0;
+bgmTimer = setInterval(scheduleBgm, 80);
+if (AC.state === "suspended" && soundOn) AC.resume();
+}
+function tone(midi, t, dur, type, vol, dest){
+var o = AC.createOscillator(), g = AC.createGain();
+o.type = type; o.frequency.value = midiHz(midi);
+g.gain.setValueAtTime(0, t);
+g.gain.linearRampToValueAtTime(vol, t + 0.012);
+g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+o.connect(g); g.connect(dest || bgmGain);
+o.start(t); o.stop(t + dur + 0.05);
+}
+function noiseHit(t, dur, filterType, freq, vol, q, sweepTo, dest){
+var src = AC.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+var f = AC.createBiquadFilter(); f.type = filterType; f.frequency.setValueAtTime(freq, t);
+f.Q.value = q || 0.8;
+if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
+var g = AC.createGain();
+g.gain.setValueAtTime(0, t);
+g.gain.linearRampToValueAtTime(vol, t + 0.015);
+g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+src.connect(f); f.connect(g); g.connect(dest || bgmGain);
+src.start(t, Math.random()); src.stop(t + dur + 0.05);
+}
+function kickDrum(t, vol){
+var o = AC.createOscillator(), g = AC.createGain();
+o.type = "sine";
+o.frequency.setValueAtTime(155, t);
+o.frequency.exponentialRampToValueAtTime(46, t + 0.16);
+g.gain.setValueAtTime(vol, t);
+g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+o.connect(g); g.connect(bgmGain);
+o.start(t); o.stop(t + 0.26);
+}
+function hat(t, vol, open){
+noiseHit(t, open? 0.28: 0.06, "highpass", 7500, vol, 0.7);
+}
+function clap(t, vol){
+for (var i = 0; i < 3; i++){
+noiseHit(t + i * 0.028, 0.16, "bandpass", 1600, vol, 1.4);
+}
+}
+function playStep(step, t, spb){
+var bar = Math.floor(step / 8) % 4, beat = step % 8;
+var ch = CHORDS[bar], mel = MEL[bar][beat];
+if (bgmMode === "calm"){
+if (beat === 0) ch.notes.forEach(function(n){ tone(n, t, spb * 8, "triangle", 0.045);});
+if (beat === 0 || beat === 4) tone(ch.root + 12, t, 0.55, "sine", 0.13);
+if (mel !== null) tone(ch.notes[mel] + 12, t, 0.5, "sine", 0.09);
+if (beat === 2 || beat === 6) hat(t, 0.012, false);
+return;
+}
+/* quiz / analyze / result: ドライビングなスタジアムポップ */
+if (beat % 2 === 0) kickDrum(t, 0.5);
+if (beat === 2 || beat === 6) clap(t, 0.16);
+hat(t, beat % 2? 0.055: 0.028, beat === 7);
+var bassPat = [0,0,12,0,0,0,12,7];
+tone(ch.root + 12 + bassPat[beat], t, 0.17, "triangle", 0.15);
+if (beat === 0 || beat === 3 || beat === 6){
+ch.notes.forEach(function(n){ tone(n + 12, t, 0.18, "triangle", 0.055);});
+}
+if (mel !== null) tone(ch.notes[mel] + 24, t, 0.24, "square", 0.038);
+if (bgmMode === "result" && beat === 0){
+ch.notes.forEach(function(n){ tone(n + 12, t, spb * 8, "triangle", 0.04);});
+}
+if (bgmMode === "analyze" && beat === 7) kickDrum(t + spb / 2, 0.32);
+}
+function scheduleBgm(){
+if (!AC) return;
+var bpm = (bgmMode === "quiz" || bgmMode === "analyze")? 136:
+bgmMode === "result"? 118: 96;
+var spb = 60 / bpm / 2; /* 8分音符 */
+while (nextNoteTime < AC.currentTime + 0.2){
+playStep(bgmStep, nextNoteTime, spb);
+nextNoteTime += spb;
+bgmStep = (bgmStep + 1) % 32;
+}
+}
+
+/* ----- 効果音 ----- */
+function sfxKick(power){
+if (!AC) return;
+var t = AC.currentTime;
+var o = AC.createOscillator(), g = AC.createGain();
+o.type = "sine";
+o.frequency.setValueAtTime(175 + (power || 0) * 9, t);
+o.frequency.exponentialRampToValueAtTime(48, t + 0.17);
+g.gain.setValueAtTime(0.75, t);
+g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+o.connect(g); g.connect(sfxGain);
+o.start(t); o.stop(t + 0.28);
+noiseHit(t, 0.07, "lowpass", 900, 0.3, 0.7, null, sfxGain);
+}
+function sfxPass(){
+if (!AC) return;
+noiseHit(AC.currentTime, 0.2, "bandpass", 420, 0.16, 2.2, 1700, sfxGain);
+}
+function sfxWhistle(times){
+if (!AC) return;
+for (var k = 0; k < (times || 1); k++){
+var t = AC.currentTime + k * 0.42;
+var o = AC.createOscillator(), g = AC.createGain(), lfo = AC.createOscillator(), lfoG = AC.createGain();
+o.type = "square"; o.frequency.value = 2350;
+lfo.type = "sine"; lfo.frequency.value = 42;
+lfoG.gain.value = 0.14;
+lfo.connect(lfoG); lfoG.connect(g.gain);
+g.gain.setValueAtTime(0.0001, t);
+g.gain.exponentialRampToValueAtTime(0.17, t + 0.03);
+g.gain.setValueAtTime(0.17, t + 0.26);
+g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+o.connect(g); g.connect(sfxGain);
+o.start(t); o.stop(t + 0.38);
+lfo.start(t); lfo.stop(t + 0.38);
+}
+}
+function sfxCheer(dur, vol){
+if (!AC) return;
+var t = AC.currentTime;
+var src = AC.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+var f = AC.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 0.55;
+f.frequency.setValueAtTime(750, t);
+f.frequency.linearRampToValueAtTime(1250, t + dur * 0.4);
+f.frequency.linearRampToValueAtTime(900, t + dur);
+var g = AC.createGain();
+g.gain.setValueAtTime(0.0001, t);
+g.gain.exponentialRampToValueAtTime(vol, t + 0.3);
+g.gain.setValueAtTime(vol, t + dur * 0.55);
+g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+src.connect(f); f.connect(g); g.connect(sfxGain);
+src.start(t, Math.random()); src.stop(t + dur + 0.1);
+for (var i = 0; i < 12; i++){
+var ct = t + 0.15 + Math.random() * dur * 0.7;
+noiseHit(ct, 0.14, "bandpass", 1700, 0.1, 1.4, null, sfxGain);
+}
+}
+function sfxNet(){
+if (!AC) return;
+var t = AC.currentTime;
+noiseHit(t, 0.4, "bandpass", 2100, 0.34, 1.1, 520, sfxGain);
+sfxKick(3);
+}
+function brass(midi, t, dur, vol){
+[-5, 5].forEach(function(det){
+var o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter();
+o.type = "sawtooth"; o.frequency.value = midiHz(midi); o.detune.value = det;
+f.type = "lowpass"; f.frequency.value = 1900;
+g.gain.setValueAtTime(0.0001, t);
+g.gain.exponentialRampToValueAtTime(vol, t + 0.04);
+g.gain.setValueAtTime(vol, t + dur * 0.7);
+g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+o.connect(f); f.connect(g); g.connect(sfxGain);
+o.start(t); o.stop(t + dur + 0.05);
+});
+}
+function sfxSparkle(delay){
+if (!AC) return;
+var scale = [84,86,88,91,93,96,98,100];
+for (var i = 0; i < 18; i++){
+var t = AC.currentTime + (delay || 0) + i * 0.09 + Math.random() * 0.04;
+tone(scale[Math.floor(Math.random() * scale.length)], t, 0.5, "sine", 0.09, sfxGain);
+}
+}
+function sfxFanfare(rare){
+if (!AC) return;
+var t = AC.currentTime + 0.03;
+[60,64,67,72].forEach(function(n, i){ brass(n, t + i * 0.16, 0.34, 0.11);});
+[72,76,79].forEach(function(n){ brass(n, t + 0.68, rare? 1.5: 1.0, 0.1);});
+kickDrumSfx(t + 0.68);
+if (rare){
+[72,76,79,84,88].forEach(function(n, i){ brass(n, t + 1.15 + i * 0.14, 0.4, 0.1);});
+[84,88,91].forEach(function(n){ brass(n, t + 1.95, 1.6, 0.1);});
+sfxSparkle(0.5);
+sfxSparkle(1.9);
+}
+}
+function kickDrumSfx(t){
+var o = AC.createOscillator(), g = AC.createGain();
+o.type = "sine";
+o.frequency.setValueAtTime(150, t);
+o.frequency.exponentialRampToValueAtTime(44, t + 0.3);
+g.gain.setValueAtTime(0.65, t);
+g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+o.connect(g); g.connect(sfxGain);
+o.start(t); o.stop(t + 0.5);
+}
+function sfxDrumroll(dur){
+if (!AC) return;
+var t = AC.currentTime, elapsed = 0, gap = 0.16;
+while (elapsed < dur - 0.15){
+noiseHit(t + elapsed, 0.09, "bandpass", 1900, 0.07 + 0.12 * (elapsed / dur), 0.9, null, sfxGain);
+elapsed += gap;
+gap = Math.max(0.045, gap * 0.94);
+}
+}
+function sfxRiser(dur){
+if (!AC) return;
+var t = AC.currentTime;
+var o = AC.createOscillator(), g = AC.createGain();
+o.type = "sawtooth";
+o.frequency.setValueAtTime(196, t);
+o.frequency.exponentialRampToValueAtTime(784, t + dur);
+g.gain.setValueAtTime(0.0001, t);
+g.gain.exponentialRampToValueAtTime(0.045, t + dur * 0.85);
+g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+o.connect(g); g.connect(sfxGain);
+o.start(t); o.stop(t + dur + 0.05);
+noiseHit(t, dur, "highpass", 900, 0.05, 0.7, 6500, sfxGain);
+}
+
+var answers = [];
+var current = 0;
+var locked = false;
+
+var el = {
+progress: document.getElementById("progress"),
+progressBar: document.getElementById("progress-bar"),
+qCount: document.getElementById("q-count"),
+quizBody: document.getElementById("quiz-body"),
+qText: document.getElementById("q-text"),
+btnA: document.getElementById("choice-a"),
+btnB: document.getElementById("choice-b"),
+aMain: document.getElementById("choice-a-main"),
+aSub: document.getElementById("choice-a-sub"),
+bMain: document.getElementById("choice-b-main"),
+bSub: document.getElementById("choice-b-sub"),
+progressBall: document.getElementById("progress-ball"),
+qBall: document.getElementById("q-ball")
+};
+
+function renderQuestion(){
+var q = QUESTIONS[current];
+el.qCount.textContent = "Q" + (current + 1) + " / " + QUESTIONS.length;
+el.progressBar.style.width = (current / QUESTIONS.length * 100) + "%";
+el.progressBall.style.left = "calc(18px + (100% - 36px) * " + (current / QUESTIONS.length) + ")";
+el.progress.setAttribute("aria-valuenow", String(current));
+el.qBall.classList.remove("hop");
+void el.qBall.offsetWidth;
+el.qBall.classList.add("hop");
+el.qText.textContent = q.text;
+el.aMain.textContent = q.a.main; el.aSub.textContent = q.a.sub;
+el.bMain.textContent = q.b.main; el.bSub.textContent = q.b.sub;
+el.btnA.classList.remove("picked"); el.btnB.classList.remove("picked");
+el.quizBody.classList.remove("fade-in");
+void el.quizBody.offsetWidth;
+el.quizBody.classList.add("fade-in");
+locked = false;
+}
+
+function answer(choice){ /* choice: 0=A, 1=B */
+if (locked) return;
+locked = true;
+ensureAudio();
+sfxKick(current);
+sfxPass();
+answers[current] = choice;
+(choice === 0? el.btnA: el.btnB).classList.add("picked");
+el.progressBar.style.width = ((current + 1) / QUESTIONS.length * 100) + "%";
+el.progressBall.style.left = "calc(18px + (100% - 36px) * " + ((current + 1) / QUESTIONS.length) + ")";
+el.progressBall.classList.remove("kick");
+void el.progressBall.offsetWidth;
+el.progressBall.classList.add("kick");
+el.progress.setAttribute("aria-valuenow", String(current + 1));
+setTimeout(function(){
+current++;
+if (current < QUESTIONS.length){
+renderQuestion();
+} else {
+analyze();
+}
+}, 420);
+}
+el.btnA.addEventListener("click", function(){ answer(0);});
+el.btnB.addEventListener("click", function(){ answer(1);});
+document.addEventListener("keydown", function(e){
+if (screens.quiz.hidden) return;
+if (e.key === "1" || e.key.toLowerCase() === "a") answer(0);
+if (e.key === "2" || e.key.toLowerCase() === "b") answer(1);
+});
+
+function analyze(){
+var r = diagnose();
+var rare = !!r.type.rare;
+show("analyzing");
+setMode("analyze");
+sfxNet();
+sfxCheer(rare? 2.4: 1.5, rare? 0.5: 0.34);
+var title = document.getElementById("analyzing-title");
+title.innerHTML = (rare? "何かが起きている": "分析中") + '<span class="dots"></span>';
+var phrases = rare
+? ["…なんだ、この気配は","スカウト全員が立ち上がった","伝説の予感がします","スタンドが総立ちです"]
+: ["スカウトがメモを取っています","監督が腕組みして考えています","VARチェック中…判定は覆りません","スタンドがざわついています","ユニフォームのサイズを測っています","似ている選手を探しています"];
+var sub = document.getElementById("analyzing-sub");
+var i = 0;
+sub.textContent = phrases[0];
+var timer = setInterval(function(){
+i = Math.min(i + 1, phrases.length - 1);
+sub.textContent = phrases[i];
+}, 480);
+var duration = rare? 2700: 2050;
+sfxDrumroll(duration / 1000);
+sfxRiser(duration / 1000);
+setTimeout(function(){
+clearInterval(timer);
+showResult(r);
+}, duration);
+}
+
+function diagnose(){
+var axes = {}, tags = [], mods = {atk:0,def:0,jud:0,sta:0,men:0};
+QUESTIONS.forEach(function(q, i){
+var c = answers[i] === 0? q.a: q.b;
+if (c.axis) axes[c.axis] = c.val;
+if (c.tag) tags.push(c.tag);
+Object.keys(c.stats).forEach(function(k){ mods[k] += c.stats[k];});
+});
+/* レア判定: 攻める・終盤に変える・連携・冷静・瞬発・ひらめき（役割はどちらでも可）= 2/128 ≒ 1.6% */
+var isRare = answers[0]===1 && answers[1]===1 && answers[2]===0 &&
+answers[4]===1 && answers[5]===1 && answers[6]===1;
+var key = isRare? "maboroshi"
+: COMBO[[axes.atk, axes.solo, axes.cool, axes.speed, axes.leader].join(",")];
+var type = TYPES[key];
+var stats = type.stats.map(function(base, i){
+return Math.max(30, Math.min(99, base + mods[STAT_KEYS[i]] - 4));
+});
+return { type:type, stats:stats, tags:tags};
+}
+
+function radarSVG(stats){
+var cx = 150, cy = 138, R = 92;
+function pt(i, r){
+var ang = (-90 + i * 72) * Math.PI / 180;
+return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+}
+function poly(r){
+return stats.map(function(_, i){
+var p = pt(i, r); return p[0].toFixed(1) + "," + p[1].toFixed(1);
+}).join(" ");
+}
+var s = '<svg class="radar" viewBox="-38 -4 376 292" role="img" aria-label="能力値レーダーチャート">';
+[0.25,0.5,0.75,1].forEach(function(f){
+s += '<polygon class="grid" points="' + poly(R*f) + '"/>';
+});
+stats.forEach(function(_, i){
+var p = pt(i, R);
+s += '<line class="axis" x1="'+cx+'" y1="'+cy+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'"/>';
+});
+var areaPts = stats.map(function(v, i){
+var p = pt(i, R * v / 100); return p[0].toFixed(1) + "," + p[1].toFixed(1);
+}).join(" ");
+s += '<polygon class="area" points="' + areaPts + '"/>';
+stats.forEach(function(v, i){
+var p = pt(i, R * v / 100);
+s += '<circle class="dot" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4.5"/>';
+});
+stats.forEach(function(v, i){
+var p = pt(i, R + 24);
+var anchor = Math.abs(p[0] - cx) < 14? "middle": (p[0] > cx? "start": "end");
+var y = p[1] + (i === 0? -4: 6);
+s += '<text class="stat-label" x="'+p[0].toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="'+anchor+'">' +
+STAT_LABELS[i] + ' <tspan class="stat-value">' + v + "</tspan></text>";
+});
+s += "</svg>";
+return s;
+}
+
+function confetti(rare){
+if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+var colors = rare? ["#ffd91a","#f5b800","#ffffff","#fff3b0","#12a150"]: ["#ffd91a","#ffffff","#12a150","#7dffb0"];
+function burst(count, delay){
+for (var i = 0; i < count; i++){
+(function(){
+var d = document.createElement("div");
+d.className = "confetti";
+var size = 6 + Math.random() * 8;
+d.style.width = size + "px";
+d.style.height = (Math.random() < 0.3? size: size * 0.55) + "px";
+if (Math.random() < 0.3) d.style.borderRadius = "50%";
+d.style.left = (Math.random() * 100) + "vw";
+d.style.background = colors[Math.floor(Math.random() * colors.length)];
+document.body.appendChild(d);
+var fall = 1900 + Math.random() * 1400;
+var drift = (Math.random() - 0.5) * 180;
+var anim = d.animate([
+{ transform:"translate(0,-20px) rotate(0deg)", opacity:1},
+{ transform:"translate(" + drift + "px," + (window.innerHeight + 40) + "px) rotate(" + (540 + Math.random()*540) + "deg)", opacity:0.9}
+], { duration:fall, easing:"cubic-bezier(.2,.7,.4,1)", delay:delay + Math.random()*350});
+anim.onfinish = function(){ d.remove();};
+})();
+}
+}
+burst(rare? 90: 56, 0);
+if (rare) burst(70, 550);
+}
+
+function showResult(r){
+r = r || diagnose();
+var t = r.type;
+var card = document.getElementById("result-card");
+card.classList.toggle("rare",!!t.rare);
+document.getElementById("pos-badge").textContent = t.pos;
+document.getElementById("rarity-badge").textContent = "このタイプは全体の" + t.rarity.toFixed(1) + "%";
+document.getElementById("type-name").textContent = t.name;
+document.getElementById("catchcopy").textContent = t.catchcopy;
+var overall = Math.round(r.stats.reduce(function(a, b){ return a + b;}, 0) / r.stats.length);
+document.getElementById("overall").textContent = "総合値 " + overall + " / 100";
+document.getElementById("radar-wrap").innerHTML = radarSVG(r.stats);
+document.getElementById("tags").innerHTML = r.tags.map(function(tag){
+return '<span class="tag">武器：' + tag + "</span>";
+}).join("");
+document.getElementById("desc").textContent = t.desc;
+document.getElementById("player-name").textContent = t.player;
+document.getElementById("player-why").textContent = t.why;
+document.getElementById("good-type").textContent = t.good[0] + "タイプ";
+document.getElementById("good-reason").textContent = "― " + t.good[1];
+document.getElementById("bad-type").textContent = t.bad[0] + "タイプ";
+document.getElementById("bad-reason").textContent = "― " + t.bad[1];
+
+var shareText = "私は【" + t.name + "タイプ】（" + t.player + "似）でした⚽ 総合値" + overall +
+"・レア度" + t.rarity.toFixed(1) + "%！ あなたは何タイプ？ #サッカー選手タイプ診断";
+document.getElementById("btn-share").href =
+"https://x.com/intent/post?text=" + encodeURIComponent(shareText);
+
+show("result");
+setMode("result");
+sfxFanfare(!!t.rare);
+sfxCheer(t.rare? 3.2: 2.1, t.rare? 0.55: 0.42);
+if (t.rare) sfxWhistle(2);
+card.classList.remove("flip-in");
+void card.offsetWidth;
+card.classList.add("flip-in");
+setTimeout(function(){ confetti(!!t.rare);}, t.rare? 450: 150);
+}
+
+function start(){
+ensureAudio();
+setMode("quiz");
+sfxWhistle(1);
+answers = [];
+current = 0;
+show("quiz");
+renderQuestion();
+}
+document.getElementById("btn-start").addEventListener("click", start);
+document.getElementById("btn-retry").addEventListener("click", start);
+
+/* 最初のタップでBGM開始（自動再生制限対策） */
+document.addEventListener("pointerdown", function(e){
+if (e.target.closest && e.target.closest("#sound-toggle")) return;
+ensureAudio();
+}, { passive:true });
+
+/* ミュート切替（BGM＋効果音まとめて） */
+document.getElementById("sound-toggle").addEventListener("click", function(){
+soundOn = !soundOn;
+if (soundOn){
+ensureAudio();
+if (masterGain) masterGain.gain.setTargetAtTime(0.9, AC.currentTime, 0.03);
+} else if (masterGain){
+masterGain.gain.setTargetAtTime(0, AC.currentTime, 0.03);
+}
+updateToggle();
+});
+updateToggle();
+
+/* リフティング遊び */
+var juggleCount = 0;
+document.getElementById("btn-ball").addEventListener("click", function(){
+ensureAudio();
+juggleCount++;
+sfxKick(Math.min(juggleCount, 14));
+var ball = document.querySelector(".ball");
+ball.classList.remove("juggling");
+void ball.offsetWidth;
+ball.classList.add("juggling");
+var msg = juggleCount >= 30? "もはやプロ級…！":
+juggleCount >= 20? "すごい！止まらない！":
+juggleCount >= 10? "いいリズム！":
+juggleCount >= 5? "その調子！": "リフティング";
+document.getElementById("juggle").innerHTML =
+msg + " <b>×" + juggleCount + "</b>";
+});
+
+/* タブを離れたら一時停止 */
+document.addEventListener("visibilitychange", function(){
+if (!AC) return;
+if (document.hidden) AC.suspend();
+else if (soundOn) AC.resume();
+});
+})();
+</script>
+</body>
+</html>
